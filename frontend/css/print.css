@@ -1,0 +1,130 @@
+/* ===== Stampa in PDF ===== */
+@media print {
+    @page {
+        margin: 1.5cm;
+        size: A4 portrait;
+    }
+
+    /* Nascondi UI operativi */
+    .sidebar,
+    .main-header,
+    .input-area,
+    #download-pdf-btn,
+    .log-chevron,
+    .stream-cursor,
+    .streaming-indicator {
+        display: none !important;
+    }
+
+    body, #app, .main-content, .chat-area, .bubble {
+        background: none !important;
+        background-color: white !important;
+        color: #1a1a1a !important;
+        height: auto !important;
+        overflow: visible !important;
+        display: block !important;
+    }
+
+    .chat-area { padding: 0 !important; }
+
+    agent-chat {
+        display: block !important;
+        gap: 0 !important;
+        padding-bottom: 0 !important;
+        max-width: 100% !important;
+    }
+
+    /* Righe chat in stampa */
+    .chat-row {
+        margin-bottom: 0.75rem;
+        animation: none !important;
+    }
+
+    .assistant-block {
+        margin-bottom: 1.5rem;
+        page-break-inside: avoid;
+        animation: none !important;
+        padding-right: 0 !important;
+    }
+
+    .user-row { padding-left: 0 !important; }
+    .assistant-row { padding-right: 0 !important; }
+
+    /* Bubble utente */
+    .user-bubble {
+        background: #e8f4fd !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+        border: 1px solid #bae6fd !important;
+        border-radius: 12px !important;
+        max-width: 85% !important;
+        margin-left: auto;
+    }
+
+    /* Bubble assistente */
+    .assistant-bubble {
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        border: 1px solid #e2e8f0 !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border-radius: 12px !important;
+    }
+
+    /* Avatar */
+    .ai-avatar {
+        background: #0ea5e9 !important;
+        box-shadow: none !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    /* Codice */
+    pre code.hljs {
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        border: 1px solid #e2e8f0;
+        white-space: pre-wrap !important;
+        word-break: break-all;
+        font-size: 9.5pt !important;
+        page-break-inside: avoid;
+    }
+
+    /* Log accordion */
+    .log-accordion {
+        border: 1px dashed #cbd5e1 !important;
+        background: transparent !important;
+        page-break-inside: avoid;
+    }
+
+    .log-summary {
+        background: #f1f5f9 !important;
+        color: #475569 !important;
+        border-bottom: 1px dashed #cbd5e1;
+    }
+
+    .log-node-body .log-text { color: #475569 !important; }
+    .log-code code.hljs {
+        background: #f8fafc !important;
+        color: #0f172a !important;
+    }
+
+    /* Figure */
+    .inline-figure-container {
+        border: 1px solid #e2e8f0 !important;
+        background: white !important;
+        page-break-inside: avoid;
+    }
+
+    control-plane, agent-info-modal, models-panel { display: none !important; }
+
+    /* Nascondi elementi mobile/tablet e sidebar overlay */
+    #sidebar-left-toggle,
+    #sidebar-right-toggle,
+    #sidebar-overlay,
+    .sidebar-left,
+    .sidebar-right {
+        display: none !important;
+    }
+}

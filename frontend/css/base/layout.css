@@ -1,0 +1,78 @@
+body {
+    font-family: var(--font-main);
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Premium Glassmorphism */
+.glass-effect {
+    background: var(--bg-panel);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--glass-border);
+    border-top: 1px solid var(--glass-border-light);
+    border-left: 1px solid var(--glass-border-light);
+    box-shadow: var(--shadow-glass);
+}
+
+#app {
+    display: grid;
+    grid-template-columns: var(--sidebar-left-width) 1fr var(--sidebar-right-width);
+    height: 100vh;
+    /* Animate sidebar width via registered @property — compositor-friendly */
+    transition: --sidebar-left-width 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+                --sidebar-right-width 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Disable transition during drag so resize feels instant */
+body.is-resizing #app {
+    transition: none !important;
+}
+
+@keyframes ambientGlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Main Content Area */
+.main-content {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(129, 140, 248, 0.05) 0%, transparent 50%),
+                linear-gradient(-45deg, #070e1a, #0b1426, #091121, #060a12);
+    background-size: 200% 200%;
+    animation: ambientGlow 25s ease infinite alternate;
+    position: relative;
+    z-index: 1;
+}
+
+/* Global cursor override during resize drag */
+body.is-resizing,
+body.is-resizing * {
+    cursor: col-resize !important;
+    user-select: none !important;
+}
+body.is-resizing-v,
+body.is-resizing-v * {
+    cursor: row-resize !important;
+    user-select: none !important;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    #app {
+        grid-template-columns: var(--sidebar-left-width) 1fr;
+    }
+}
+@media (max-width: 768px) {
+    #app {
+        grid-template-columns: 1fr;
+    }
+}

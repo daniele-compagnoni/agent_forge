@@ -1,0 +1,196 @@
+networks:
+  # Rete interna per la comunicazione tra microservizi.
+  # I container degli agenti (code_interpreter, pandas_analysis, sql_query) non espongono
+  # porte sull'host — sono raggiungibili solo dal gateway sulla rete interna.
+  agentforge_network:
+    driver: bridge
+
+services:
+
+  # ============================================================================
+  # TIER 0 — Infrastruttura (nessuna dipendenza)
+  # ============================================================================
+
+  redis:
+    container_name: agentforge_redis
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - agentforge_network
+
+  # ============================================================================
+  # TIER 1 — One-shot initializers (dipendono da Tier 0)
+  # ============================================================================
+
+  # SECURITY NOTE: sandbox-image-builder crea l'immagine agentforge-sandbox:latest
+  # che viene poi usata dal pool manager del code_interpreter.
+  # restart: "no" è intenzionale — questa è un'operazione one-shot di build.
+  sandbox-image-builder:
+    container_name: agentforge_sandbox_builder
+    image: agentforge-sandbox:latest
+    build:
+      context: .
+      dockerfile: ./sandbox/Dockerfile.sandbox
+    command: ["echo", "Sandbox image built successfully"]
+    restart: "no"
+    networks:
+      - agentforge_network
+
+  # ============================================================================
+  # TIER 2 — Microservizi agente (dipendono da Tier 1)
+  # Nessun port mapping verso l'host: raggiungibili solo dal gateway interno.
+  # ============================================================================
+
+  code_interpreter:
+    container_name: agentforge_code_interpreter
+    build:
+      context: .
+      dockerfile: ./agents/code_interpreter/Dockerfile
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    env_file:
+      - .env
+    environment:
+      - SANDBOX_CPU_QUOTA=${SANDBOX_CPU_QUOTA:-0.5}
+      - SANDBOX_MEM_LIMIT=${SANDBOX_MEM_LIMIT:-512m}
+    depends_on:
+      redis:
+        condition: service_healthy
+      sandbox-image-builder:
+        condition: service_completed_successfully
+    volumes:
+      # SECURITY NOTE: /var/run/docker.sock conferisce privilegi effettivi di root sull'host.
+      # Il mount è necessario per il WarmSandboxManager (docker.from_env()).
+      # Mitigazioni attive: container sandbox girano con seccomp profile custom, no-new-privileges,
+      # network_disabled, read_only filesystem, tmpfs isolato e pids_limit=64.
+      # Limitazione nota: il pattern Docker-in-Docker rimane un vettore di privilege escalation.
+      # Migrazione futura pianificata: gVisor o Firecracker per isolamento a livello hypervisor.
+      - /var/run/docker.sock:/var/run/docker.sock
+      - .:/workspace
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: "512m"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - agentforge_network
+
+  pandas_analysis:
+    container_name: agentforge_pandas_analysis
+    build:
+      context: .
+      dockerfile: ./agents/pandas_analysis/Dockerfile
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    env_file:
+      - .env
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - .:/workspace
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: "1g"
+    networks:
+      - agentforge_network
+
+  sql_query:
+    container_name: agentforge_sql_query
+    build:
+      context: .
+      dockerfile: ./agents/sql_query/Dockerfile
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8003/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    env_file:
+      - .env
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - .:/workspace
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: "512m"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - agentforge_network
+
+  # ============================================================================
+  # TIER 3 — Gateway (dipende da Tier 2 — unico punto di ingresso esterno)
+  # ============================================================================
+
+  gateway:
+    container_name: agentforge_gateway
+    build:
+      context: .
+      dockerfile: ./gateway/Dockerfile
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    command: uvicorn gateway.src.main:app --host 0.0.0.0 --port ${API_PORT:-8000}
+    ports:
+      - "${API_PORT:-8000}:${API_PORT:-8000}"
+    env_file:
+      - .env
+    depends_on:
+      redis:
+        condition: service_healthy
+      code_interpreter:
+        condition: service_healthy
+      pandas_analysis:
+        condition: service_healthy
+      sql_query:
+        condition: service_healthy
+    volumes:
+      - .:/workspace
+      - static_plots_data:/workspace/frontend/static_plots
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: "1g"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - agentforge_network
+
+
+volumes:
+  redis_data:
+  static_plots_data:

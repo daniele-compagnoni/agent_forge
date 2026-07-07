@@ -1,0 +1,13 @@
+fastapi==0.103.1
+uvicorn==0.23.2
+pydantic==2.3.0
+requests==2.31.0
+httpx==0.25.2
+# SQL drivers
+sqlalchemy>=2.0.0
+psycopg2-binary>=2.9.0
+pymysql>=1.1.0
+# Supabase REST API (HTTPS - non usa porta 5432)
+supabase>=2.4.0
+# Formatting
+tabulate>=0.9.0

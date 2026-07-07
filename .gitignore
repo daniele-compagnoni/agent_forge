@@ -1,0 +1,96 @@
+# ==============================================================================
+# AgentForge — Git Ignore Configuration
+# ==============================================================================
+
+# --- Python Core ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# --- Virtual Environments ---
+venv/
+.venv/
+ENV/
+env/
+env.bak/
+venv.bak/
+
+# --- Environment Variables & Secrets ---
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+
+# --- Infrastructure & Containers (Docker/Redis/Celery) ---
+.docker/
+redis_data/
+celerybeat-schedule
+celerybeat.pid
+*.log
+
+# --- Sandbox & Runtime Artifacts ---
+uploads/
+frontend/static_plots/
+tmp/
+.sandbox_cache/
+app/temp/
+app/outputs/
+
+# Artefatti generati nella root
+/*.png
+/*.jpg
+/*.jpeg
+
+# Eccezioni: asset statici della UI devono essere versionati
+!frontend/**/*.png
+!frontend/**/*.jpg
+!frontend/**/*.jpeg
+
+# --- IDEs & OS Related ---
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# --- Testing & Coverage ---
+.tox/
+.nox/
+.coverage
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+pytestdebug.log
+test/reports/
+test/datasets/
+*.pkl
+
+# --- Streamlit (residui da versioni precedenti) ---
+.streamlit/
+test

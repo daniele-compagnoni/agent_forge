@@ -1,0 +1,100 @@
+{
+  "_comment": "Profilo Seccomp per agent-sandbox (python:3.11-slim). Strategia: default ALLOW + blocchi espliciti DENY. I blocchi di rete sono ridondanti con --network=none ma aggiungono un layer difensivo indipendente dalla configurazione Docker. I blocchi su ptrace e namespace proteggono da escalation di privilegio.",
+  "defaultAction": "SCMP_ACT_ALLOW",
+  "architectures": [
+    "SCMP_ARCH_X86_64",
+    "SCMP_ARCH_X86",
+    "SCMP_ARCH_X32"
+  ],
+  "syscalls": [
+    {
+      "_comment": "--- RETE: blocco di tutte le syscall che aprono o usano socket di rete ---",
+      "names": [
+        "socket",
+        "socketpair",
+        "connect",
+        "bind",
+        "listen",
+        "accept",
+        "accept4",
+        "sendto",
+        "sendmsg",
+        "sendmmsg",
+        "recvfrom",
+        "recvmsg",
+        "recvmmsg",
+        "getsockopt",
+        "setsockopt",
+        "getsockname",
+        "getpeername",
+        "shutdown",
+        "socketcall"
+      ],
+      "action": "SCMP_ACT_ERRNO",
+      "errnoRet": 1
+    },
+    {
+      "_comment": "--- PROCESS INJECTION: blocco accesso alla memoria di altri processi ---",
+      "names": [
+        "ptrace",
+        "process_vm_readv",
+        "process_vm_writev"
+      ],
+      "action": "SCMP_ACT_ERRNO",
+      "errnoRet": 1
+    },
+    {
+      "_comment": "--- NAMESPACE: blocco creazione e ingresso in namespace isolati ---",
+      "names": [
+        "unshare",
+        "setns"
+      ],
+      "action": "SCMP_ACT_ERRNO",
+      "errnoRet": 1
+    },
+    {
+      "_comment": "--- MOUNT: blocco operazioni di mount e cambio root ---",
+      "names": [
+        "mount",
+        "umount2",
+        "pivot_root",
+        "move_mount",
+        "open_tree",
+        "fsopen",
+        "fsmount",
+        "fsconfig",
+        "fspick"
+      ],
+      "action": "SCMP_ACT_ERRNO",
+      "errnoRet": 1
+    },
+    {
+      "_comment": "--- KERNEL: blocco operazioni privilegiate sul kernel ---",
+      "names": [
+        "kexec_load",
+        "kexec_file_load",
+        "sysfs",
+        "init_module",
+        "finit_module",
+        "delete_module",
+        "create_module",
+        "query_module",
+        "get_kernel_syms",
+        "nfsservctl",
+        "afs_syscall",
+        "tuxcall",
+        "security",
+        "lookup_dcookie",
+        "vserver",
+        "mbind",
+        "perf_event_open",
+        "bpf",
+        "userfaultfd",
+        "iopl",
+        "ioperm"
+      ],
+      "action": "SCMP_ACT_ERRNO",
+      "errnoRet": 1
+    }
+  ]
+}

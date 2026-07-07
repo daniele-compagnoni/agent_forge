@@ -1,0 +1,19 @@
+# Percorso: Dockerfile.base
+# Immagine di base per AgentForge (non referenziata direttamente dal compose — ogni Dockerfile usa la sua FROM)
+FROM python:3.11.9-slim
+
+# Variabili d'ambiente comuni
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/workspace
+
+WORKDIR /workspace
+
+# Installazione dipendenze di sistema minime
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends gcc && \
+    rm -rf /var/lib/apt/lists/*
+
+# Installazione dipendenze Python comuni
+COPY requirements.base.txt .
+RUN pip install --no-cache-dir -r requirements.base.txt

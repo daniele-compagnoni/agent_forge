@@ -1,0 +1,33 @@
+# Percorso: Dockerfile.sandbox
+# Autori: Daniele Compagnoni, Michele Pio Forlani, Salvatore Iavarone
+# Ambito:
+#     - Istituzione: Sapienza Università di Roma
+#     - Corso di Laurea: Ingegneria Informatica e Automatica
+#     - Insegnamento: Laboratorio di Ingegneria Informatica
+#     - Progetto: Progetto personalizzato di NLP
+#     - Relatore: Prof. Roberto Navigli
+#     - Data: Giugno 2026
+#
+# Descrizione funzionale e tecnica:
+# Questo file definisce l'immagine Docker per l'ambiente di esecuzione isolato (Sandbox).
+
+FROM python:3.11.9-slim
+
+# Accorpamento delle variabili d'ambiente
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    DEBIAN_FRONTEND=noninteractive \
+    MPLBACKEND=Agg
+
+# Creazione di un utente non-root per garantire il modello Zero Trust
+RUN useradd -m -s /bin/bash sandbox_user
+
+# Installazione dei pacchetti Python essenziali
+RUN pip install --no-cache-dir matplotlib numpy pandas scipy sympy
+
+# Impostazione dell'utente non privilegiato e della sua home
+USER sandbox_user
+WORKDIR /home/sandbox_user
+
+# Entrypoint bloccante infinito ottimizzato per mantenere il container in stato "Warm"
+CMD ["sleep", "infinity"]

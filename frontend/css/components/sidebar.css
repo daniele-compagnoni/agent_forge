@@ -1,0 +1,438 @@
+.sidebar-left, .sidebar-right {
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+    background: var(--bg-sidebar);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    position: relative;
+    overflow: hidden;
+}
+
+.sidebar-left {
+    border-right: 1px solid var(--glass-border);
+    padding: 1.5rem;
+    gap: 1rem;
+}
+
+.sidebar-right {
+    border-left: 1px solid var(--glass-border);
+    padding: 1.25rem;
+}
+
+/* ── Sidebar collapsed state ─────────────────────────────────────────────── */
+.sidebar-left.is-collapsed,
+.sidebar-right.is-collapsed {
+    padding: 0 !important;
+    border-color: transparent !important;
+}
+
+/* ── Clean collapse animation ────────────────────────────────────────────── */
+/* Applied immediately when collapsing: kill padding so the sidebar reaches 0 cleanly */
+.sidebar-left.is-collapsing,
+.sidebar-right.is-collapsing {
+    padding: 0 !important;
+    border-color: transparent !important;
+}
+/* Fade children out instantly so the shrinking column shows nothing */
+.sidebar-left.is-collapsing > *:not(.sidebar-resize-handle),
+.sidebar-right.is-collapsing > *:not(.sidebar-resize-handle) {
+    opacity: 0 !important;
+    pointer-events: none;
+    transition: opacity 0.08s ease-out !important;
+}
+/* Hide content while the column is expanding from 0 */
+.sidebar-left.is-expanding > *:not(.sidebar-resize-handle),
+.sidebar-right.is-expanding > *:not(.sidebar-resize-handle) {
+    opacity: 0 !important;
+    pointer-events: none;
+}
+
+/* Fade hint during drag-to-collapse */
+.sidebar-left.will-collapse,
+.sidebar-right.will-collapse {
+    opacity: 0.45;
+}
+
+/* ── Resize handles (desktop only) ──────────────────────────────────────── */
+.sidebar-resize-handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 8px;
+    z-index: 30;
+    cursor: col-resize;
+}
+
+/* Handle for left sidebar: sits at the right edge */
+#sidebar-left-resizer {
+    right: 0;
+}
+
+/* Handle for right sidebar: sits at the left edge */
+#sidebar-right-resizer {
+    left: 0;
+}
+
+.sidebar-resize-handle::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2px;
+    height: 36px;
+    border-radius: 2px;
+    background: transparent;
+    transition: background 0.15s ease, height 0.15s ease;
+}
+#sidebar-left-resizer::after  { right: 0; }
+#sidebar-right-resizer::after { left: 0; }
+
+.sidebar-resize-handle:hover::after,
+.sidebar-resize-handle.is-dragging::after {
+    background: rgba(56, 189, 248, 0.55);
+    height: 52px;
+}
+
+/* Left Sidebar - New Chat Button */
+.new-chat-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.75rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.new-chat-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.15);
+    transform: translateY(-1px);
+}
+
+/* Left Sidebar - Lists */
+.sidebar-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.sidebar-section-title {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.sidebar-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1;
+    min-height: 0;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.1) transparent;
+}
+
+.sidebar-list::-webkit-scrollbar {
+    width: 4px;
+}
+.sidebar-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+.sidebar-list::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.12);
+    border-radius: 4px;
+}
+.sidebar-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(255,255,255,0.22);
+}
+
+.sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    color: var(--text-secondary);
+    position: relative;
+    overflow: hidden;
+}
+
+.sidebar-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%) scaleY(0);
+    width: 3px;
+    height: 60%;
+    background: var(--accent-primary);
+    border-radius: 0 4px 4px 0;
+    transition: transform var(--transition-bounce);
+    opacity: 0;
+}
+
+.sidebar-item:hover {
+    background: var(--glass-hover);
+    color: var(--text-primary);
+    transform: translateX(2px);
+}
+
+.sidebar-item.active {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-primary);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.sidebar-item.active::before {
+    transform: translateY(-50%) scaleY(1);
+    opacity: 1;
+}
+
+.sidebar-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.sidebar-icon.bg-cyan { background: var(--accent-primary); }
+.sidebar-icon.bg-indigo { background: var(--accent-secondary); }
+.sidebar-icon.bg-purple { background: #c084fc; }
+
+.folder-icon {
+    color: var(--accent-primary);
+}
+
+.sidebar-text {
+    font-size: 0.85rem;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Right Sidebar Header */
+.sidebar-right-header {
+    margin-bottom: 1rem;
+    padding: 0 0.5rem;
+}
+
+.sidebar-right-header h2 {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+/* Header Buttons (moved from original sidebar) */
+.nav-btn {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+    padding: 0.5rem 0.85rem;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: all var(--transition-smooth);
+    font-size: 0.8rem;
+}
+
+.nav-btn:hover {
+    background: var(--glass-hover);
+    color: var(--text-primary);
+}
+
+.nav-btn.icon-only {
+    padding: 0.5rem;
+    position: relative;
+    border-radius: var(--radius-md);
+}
+
+.profile-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-left: 1rem;
+}
+.badge {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 8px;
+    height: 8px;
+    background: var(--accent-error);
+    border-radius: 50%;
+    border: 2px solid var(--bg-dark);
+}
+
+.sidebar-footer-left {
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid var(--glass-border);
+    font-size: 0.65rem;
+    font-weight: 500;
+    text-align: center;
+    flex-shrink: 0;
+}
+.sidebar-authors {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    text-align: center;
+}
+.sidebar-authors a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+.sidebar-authors a:hover {
+    color: var(--text-primary);
+    text-decoration: underline;
+}
+
+/* Pulsante pericolo: cancella tutte le chat */
+.clear-all-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: var(--radius-md);
+    color: #f87171;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    flex-shrink: 0;
+}
+.clear-all-btn:hover {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: rgba(239, 68, 68, 0.55);
+    color: #fca5a5;
+    transform: translateY(-1px);
+}
+.clear-all-btn:active {
+    transform: translateY(0);
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 1.5rem 1rem 0.5rem 1rem;
+    border-top: 1px solid var(--glass-border);
+    font-size: 0.75rem;
+    color: var(--text-primary);
+    text-align: center;
+    font-weight: 600;
+    font-family: var(--font-main);
+    letter-spacing: 0.03em;
+    opacity: 0.8;
+}
+
+/* ── Toggle buttons: always visible on all breakpoints ───────────────────── */
+#sidebar-left-toggle,
+#sidebar-right-toggle {
+    display: flex;
+}
+
+/* ── Backdrop overlay ────────────────────────────────────────────────────── */
+#sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 199;
+    background: rgba(7, 14, 26, 0.75);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+#sidebar-overlay.is-active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* ── Hide resize handles on tablet/mobile ─────────────────────────────────── */
+@media (max-width: 1200px) {
+    #sidebar-right-resizer { display: none; }
+}
+@media (max-width: 768px) {
+    #sidebar-left-resizer { display: none; }
+}
+
+/* ── Tablet (768–1200px): sidebar destra diventa overlay scorrevole ──────── */
+@media (max-width: 1200px) {
+    .sidebar-right {
+        position: fixed;
+        top: 0;
+        right: 0;
+        height: 100vh;
+        width: var(--sidebar-right-width);
+        z-index: 200;
+        transform: translateX(100%);
+        box-shadow: none;
+        will-change: transform;
+        transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+                    box-shadow 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+        /* Reset any inline collapse state on tablet */
+        padding: 1.25rem !important;
+        border-color: var(--glass-border) !important;
+    }
+    .sidebar-right.is-open {
+        transform: translateX(0);
+        box-shadow: -8px 0 48px rgba(0, 0, 0, 0.55);
+    }
+}
+
+/* ── Mobile (< 768px): sidebar sinistra diventa overlay scorrevole ────────── */
+@media (max-width: 768px) {
+    .sidebar-left {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        width: var(--sidebar-left-width);
+        z-index: 200;
+        transform: translateX(-100%);
+        box-shadow: none;
+        will-change: transform;
+        transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+                    box-shadow 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+        /* Reset any inline collapse state on mobile */
+        padding: 1.5rem !important;
+        border-color: var(--glass-border) !important;
+    }
+    .sidebar-left.is-open {
+        transform: translateX(0);
+        box-shadow: 8px 0 48px rgba(0, 0, 0, 0.55);
+    }
+}

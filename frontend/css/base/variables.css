@@ -1,0 +1,62 @@
+/* Register sidebar width variables as typed lengths so the browser can
+   interpolate them natively in CSS transitions (requires no JS animation loop) */
+@property --sidebar-left-width {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 280px;
+}
+@property --sidebar-right-width {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 320px;
+}
+
+:root {
+    /* Premium Color Palette - Deep Navy, Neon Cyan & Indigo */
+    --bg-dark: #070e1a; /* Richer dark blue base */
+    --bg-panel: rgba(15, 23, 42, 0.45);
+    --bg-sidebar: rgba(15, 23, 42, 0.6);
+    
+    --glass-bg: rgba(255, 255, 255, 0.03);
+    --glass-border: rgba(255, 255, 255, 0.06);
+    --glass-border-light: rgba(255, 255, 255, 0.1);
+    --glass-hover: rgba(255, 255, 255, 0.08);
+    --glass-active: rgba(255, 255, 255, 0.12);
+    
+    --accent-primary: #38bdf8; /* Bright Cyan */
+    --accent-secondary: #818cf8; /* Indigo */
+    --accent-success: #10b981;
+    --accent-error: #f43f5e;
+    --accent-warning: #fbbf24;
+    
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #64748b;
+    
+    --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-code: 'JetBrains Mono', monospace;
+    
+    /* Layout */
+    --sidebar-left-width: 280px;
+    --sidebar-right-width: 320px;
+    --header-height: 72px;
+    
+    /* Standard Radiuses - softer, modern look */
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-xl: 28px;
+    --radius-pill: 9999px;
+    
+    /* Standard Shadows - with colored glow */
+    --shadow-soft: 0 4px 12px -2px rgba(0, 0, 0, 0.2);
+    --shadow-md: 0 8px 24px -4px rgba(0, 0, 0, 0.3);
+    --shadow-glass: 0 12px 40px -10px rgba(0, 0, 0, 0.4);
+    --shadow-glow: 0 0 20px -5px rgba(56, 189, 248, 0.4);
+    --shadow-glow-active: 0 0 30px -5px rgba(56, 189, 248, 0.6);
+    
+    /* Transitions */
+    --transition-fast: 0.15s ease-out;
+    --transition-smooth: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    --transition-bounce: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
